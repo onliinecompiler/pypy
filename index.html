@@ -3,60 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online C++ Compiler</title>
+    <title>Visual Studio Code</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <!-- Toolbar -->
-        <div class="toolbar">
-            <div class="toolbar-left">
-                <img src="favicon.png" alt="Logo" class="logo">
-                <span class="filename">main.cpp</span>
+    <!-- Top Menu Bar -->
+    <div class="menu-bar">
+        <div class="menu-left">
+            <img src="favicon.png" alt="VS Code" class="vscode-logo">
+            <div class="menu-dropdown">
+                <span class="menu-item">File</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">New File <span class="shortcut">Ctrl+N</span></div>
+                    <div class="dropdown-item">Open File... <span class="shortcut">Ctrl+O</span></div>
+                    <div class="dropdown-item">Open Folder...</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Save <span class="shortcut">Ctrl+S</span></div>
+                    <div class="dropdown-item">Save As... <span class="shortcut">Ctrl+Shift+S</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Exit</div>
+                </div>
             </div>
-            <div class="toolbar-right">
-                <button id="runBtn" class="btn btn-run">
-                    <span class="btn-icon">▶</span>
-                    Run
-                </button>
-                <button id="debugBtn" class="btn btn-debug">
-                    <span class="btn-icon">🐛</span>
-                    Debug
-                </button>
-                <button id="stopBtn" class="btn btn-stop">
-                    <span class="btn-icon">■</span>
-                    Stop
-                </button>
-                <button id="shareBtn" class="btn btn-secondary">Share</button>
-                <button id="saveBtn" class="btn btn-secondary">Save</button>
-                <button id="beautifyBtn" class="btn btn-secondary">{} Beautify</button>
-                <select id="languageSelect" class="language-select">
-                    <option value="cpp">Language C++</option>
-                </select>
-                <span class="info-icon">ℹ</span>
-                <span class="settings-icon">⚙</span>
+            <div class="menu-dropdown">
+                <span class="menu-item">Edit</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">Undo <span class="shortcut">Ctrl+Z</span></div>
+                    <div class="dropdown-item">Redo <span class="shortcut">Ctrl+Y</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Cut <span class="shortcut">Ctrl+X</span></div>
+                    <div class="dropdown-item">Copy <span class="shortcut">Ctrl+C</span></div>
+                    <div class="dropdown-item">Paste <span class="shortcut">Ctrl+V</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Find <span class="shortcut">Ctrl+F</span></div>
+                    <div class="dropdown-item">Replace <span class="shortcut">Ctrl+H</span></div>
+                </div>
+            </div>
+            <div class="menu-dropdown">
+                <span class="menu-item">Selection</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">Select All <span class="shortcut">Ctrl+A</span></div>
+                    <div class="dropdown-item">Expand Selection <span class="shortcut">Shift+Alt+→</span></div>
+                    <div class="dropdown-item">Shrink Selection <span class="shortcut">Shift+Alt+←</span></div>
+                </div>
+            </div>
+            <div class="menu-dropdown">
+                <span class="menu-item">View</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">Command Palette... <span class="shortcut">Ctrl+Shift+P</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Explorer <span class="shortcut">Ctrl+Shift+E</span></div>
+                    <div class="dropdown-item">Search <span class="shortcut">Ctrl+Shift+F</span></div>
+                    <div class="dropdown-item">Source Control <span class="shortcut">Ctrl+Shift+G</span></div>
+                    <div class="dropdown-item">Run and Debug <span class="shortcut">Ctrl+Shift+D</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Terminal <span class="shortcut">Ctrl+`</span></div>
+                    <div class="dropdown-item">Output <span class="shortcut">Ctrl+Shift+U</span></div>
+                </div>
+            </div>
+            <div class="menu-dropdown">
+                <span class="menu-item">Go</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">Go to File... <span class="shortcut">Ctrl+P</span></div>
+                    <div class="dropdown-item">Go to Line... <span class="shortcut">Ctrl+G</span></div>
+                    <div class="dropdown-item">Go to Symbol... <span class="shortcut">Ctrl+Shift+O</span></div>
+                </div>
+            </div>
+            <div class="menu-dropdown">
+                <span class="menu-item">Run</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">Run Without Debugging <span class="shortcut">Ctrl+F5</span></div>
+                    <div class="dropdown-item">Start Debugging <span class="shortcut">F5</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Run Python File</div>
+                </div>
+            </div>
+            <div class="menu-dropdown">
+                <span class="menu-item">Terminal</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">New Terminal <span class="shortcut">Ctrl+Shift+`</span></div>
+                    <div class="dropdown-item">Split Terminal <span class="shortcut">Ctrl+Shift+5</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">Run Active File</div>
+                </div>
+            </div>
+            <div class="menu-dropdown">
+                <span class="menu-item">Help</span>
+                <div class="dropdown-content">
+                    <div class="dropdown-item">Welcome</div>
+                    <div class="dropdown-item">Documentation</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item">About</div>
+                </div>
+            </div>
+        </div>
+        <div class="menu-center">
+            <span class="window-title">main.py - Python</span>
+        </div>
+        <div class="menu-right">
+            <span class="menu-icon">_</span>
+            <span class="menu-icon">□</span>
+            <span class="menu-icon">✕</span>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Activity Bar (Left Sidebar Icons) -->
+        <div class="activity-bar">
+            <div class="activity-icon active" title="Explorer">
+                <svg width="24" height="24" viewBox="0 0 16 16"><path fill="currentColor" d="M14.5 2H7.71l-.85-.85L6.51 1h-5l-.5.5v11l.5.5h13l.5-.5v-10zm-.51 8.49V13h-12V7h4.49l.35-.15.86-.86H14v4.5z"/></svg>
+            </div>
+            <div class="activity-icon" title="Search">
+                <svg width="24" height="24" viewBox="0 0 16 16"><path fill="currentColor" d="M11.5 2a4.5 4.5 0 0 1 .607 8.959l4.733 4.733-.708.707-4.732-4.733A4.5 4.5 0 1 1 11.5 2zm0 1a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>
+            </div>
+            <div class="activity-icon" title="Source Control">
+                <svg width="24" height="24" viewBox="0 0 16 16"><path fill="currentColor" d="M12.5 7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM3.5 4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm1.5 6.5v-2l4-3.5v2z"/></svg>
+            </div>
+            <div class="activity-icon" title="Run and Debug">
+                <svg width="24" height="24" viewBox="0 0 16 16"><path fill="currentColor" d="M4.5 3l.41-.5L11.5 7v2l-6.59 4.5L4.5 13V3z"/></svg>
             </div>
         </div>
 
-        <!-- Code Editor -->
-        <div class="editor-container">
-            <div class="line-numbers" id="lineNumbers"></div>
-            <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="Write your code here..."></textarea>
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <span>EXPLORER</span>
+            </div>
+            <div class="sidebar-content">
+                <div class="folder-tree">
+                    <div class="tree-item folder">
+                        <span class="tree-icon">▼</span>
+                        <span>DSA</span>
+                    </div>
+                    <div class="tree-item file active">
+                        <span class="tree-icon">🐍</span>
+                        <span>main.py</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Separator -->
-        <div class="separator">
-            <span>output</span>
-        </div>
+        <!-- Editor Area -->
+        <div class="editor-area">
+            <!-- Tab Bar -->
+            <div class="tab-bar">
+                <div class="tab active">
+                    <span class="tab-icon">🐍</span>
+                    <span class="tab-name">main.py</span>
+                    <span class="tab-close">✕</span>
+                </div>
+                <div class="tab-actions">
+                    <button id="splitEditorBtn" class="icon-btn" title="Split Editor Right">
+                        <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M14 2H8v12h6V2zM7 2H2v12h5V2z"/></svg>
+                    </button>
+                    <button class="icon-btn" title="More Actions">⋯</button>
+                </div>
+            </div>
 
-        <!-- Output Console -->
-        <div class="console-container">
-            <div id="outputConsole" class="console-output"></div>
+            <!-- Editor Content -->
+            <div class="editor-content">
+                <div class="editor-main">
+                    <div class="line-numbers" id="lineNumbers"></div>
+                    <div class="editor-wrapper">
+                        <pre id="highlightedCode" class="highlighted-code" aria-hidden="true"></pre>
+                        <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Panel (Terminal/Output) -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-tabs">
+                        <button class="panel-tab">PROBLEMS</button>
+                        <button class="panel-tab active">OUTPUT</button>
+                        <button class="panel-tab">DEBUG CONSOLE</button>
+                        <button class="panel-tab">TERMINAL</button>
+                    </div>
+                    <div class="panel-actions">
+                        <button id="runBtn" class="icon-btn run-btn" title="Run Python File">
+                            <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M4.5 3l.41-.5L11.5 7v2l-6.59 4.5L4.5 13V3z"/></svg>
+                        </button>
+                        <button class="icon-btn" title="Clear Output">
+                            <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zM4.5 6.5l1-1L8 8l2.5-2.5 1 1L9 9l2.5 2.5-1 1L8 10l-2.5 2.5-1-1L7 9z"/></svg>
+                        </button>
+                        <button class="icon-btn" title="Hide Panel">
+                            <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M6 11l-4-4 4-4v8zm4-8l4 4-4 4V3z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div id="outputConsole" class="console-output"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-left">
+            <span class="status-item">⚠ 0 ✕ 0</span>
+            <span class="status-item">🔌 Python</span>
+        </div>
+        <div class="status-right">
+            <span class="status-item">Ln 1, Col 1</span>
+            <span class="status-item">Spaces: 4</span>
+            <span class="status-item">UTF-8</span>
+            <span class="status-item">Python</span>
+            <span class="status-item">🔔</span>
         </div>
     </div>
 
     <script src="script.js"></script>
 </body>
 </html>
-

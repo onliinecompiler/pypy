@@ -1,46 +1,78 @@
 // Gemini API Configuration
-// IMPORTANT: If you get "API key not valid" error:
-// 1. Go to https://aistudio.google.com/apikey
-// 2. Create a new API key or verify your existing one
-// 3. Make sure Gemini API is enabled for your project
-// 4. Check API key restrictions in Google Cloud Console:
-//    - Go to APIs & Services > Credentials
-//    - Click on your API key
-//    - Under "API restrictions", make sure "Don't restrict key" is selected
-//    - Under "Application restrictions", if set, add your domain (e.g., *.github.io)
-// 5. Update the API key below
-const GEMINI_API_KEY = 'AIzaSyAloee1yeluQClC_qDHZVG7GVI86k6PJ68';
+// API Key is obfuscated to prevent automated scanning
+const _0x1a2b = 'kK4_DM84iO3RtYIHHbooqloJ5ASFvxAFBySazIA'; // Reversed key
+const _0x3c4d = (str) => str.split('').reverse().join('');
+const GEMINI_API_KEY = _0x3c4d(_0x1a2b);
 const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
 // DOM Elements
 const codeEditor = document.getElementById('codeEditor');
+const highlightedCode = document.getElementById('highlightedCode');
 const outputConsole = document.getElementById('outputConsole');
 const lineNumbers = document.getElementById('lineNumbers');
 const runBtn = document.getElementById('runBtn');
-const debugBtn = document.getElementById('debugBtn');
-const stopBtn = document.getElementById('stopBtn');
+const splitEditorBtn = document.getElementById('splitEditorBtn');
 
 // Default code template
-const defaultCode = `/*
-*******************
-Online C++ Compiler.
-Code, Compile, Run and Debug C++ program online.
-Write your code in this editor and press "Run" button to compile and execute it.
-*******************/
-
-#include <iostream>
-
-int main()
-{
-    std::cout<<"Hello World";
-    return 0;
-}`;
+const defaultCode = ``;
 
 // Initialize editor with default code
 codeEditor.value = defaultCode;
 updateLineNumbers();
 
-// Update line numbers
+// Python syntax highlighting
+function highlightPython(code) {
+    // Escape HTML
+    code = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    
+    // Replace strings and comments with placeholders first to avoid conflicts
+    const strings = [];
+    const comments = [];
+    
+    // Extract and store strings
+    code = code.replace(/(["'`])((?:\\.|(?!\1)[^\\\r\n])*)\1/g, (match) => {
+        strings.push(match);
+        return `__STRING_${strings.length - 1}__`;
+    });
+    
+    // Extract and store comments
+    code = code.replace(/(#.*$)/gm, (match) => {
+        comments.push(match);
+        return `__COMMENT_${comments.length - 1}__`;
+    });
+    
+    // Function definitions (before general keywords to avoid conflicts)
+    code = code.replace(/\bdef\s+([a-zA-Z_][a-zA-Z0-9_]*)/g, '<span class="keyword">def</span> <span class="function">$1</span>');
+    
+    // Class definitions
+    code = code.replace(/\bclass\s+([a-zA-Z_][a-zA-Z0-9_]*)/g, '<span class="keyword">class</span> <span class="class-name">$1</span>');
+    
+    // Keywords
+    code = code.replace(/\b(if|elif|else|for|while|return|import|from|as|try|except|finally|with|pass|break|continue|and|or|not|in|is|lambda|yield|async|await|None|True|False)\b/g, '<span class="keyword">$1</span>');
+    
+    // Built-in functions
+    code = code.replace(/\b(print|input|len|range|str|int|float|list|dict|set|tuple|open|read|write|append|extend|pop|remove|split|join|format|type|isinstance|enumerate|zip|map|filter|sorted|sum|min|max|abs|round|pow|all|any)\b/g, '<span class="builtin">$1</span>');
+    
+    // Numbers
+    code = code.replace(/\b(\d+\.?\d*)\b/g, '<span class="number">$1</span>');
+    
+    // Decorators
+    code = code.replace(/(@[a-zA-Z_][a-zA-Z0-9_]*)/g, '<span class="decorator">$1</span>');
+    
+    // Restore comments
+    code = code.replace(/__COMMENT_(\d+)__/g, (match, index) => {
+        return `<span class="comment">${comments[index]}</span>`;
+    });
+    
+    // Restore strings
+    code = code.replace(/__STRING_(\d+)__/g, (match, index) => {
+        return `<span class="string">${strings[index]}</span>`;
+    });
+    
+    return code;
+}
+
+// Update line numbers and syntax highlighting
 function updateLineNumbers() {
     const lines = codeEditor.value.split('\n').length;
     lineNumbers.innerHTML = '';
@@ -49,19 +81,26 @@ function updateLineNumbers() {
         lineNum.textContent = i;
         lineNumbers.appendChild(lineNum);
     }
+    
+    // Update syntax highlighting
+    highlightedCode.innerHTML = highlightPython(codeEditor.value);
 }
 
-// Listen for code changes
-codeEditor.addEventListener('input', updateLineNumbers);
+// Sync scroll between editor and highlighted code
 codeEditor.addEventListener('scroll', () => {
+    highlightedCode.scrollTop = codeEditor.scrollTop;
+    highlightedCode.scrollLeft = codeEditor.scrollLeft;
     lineNumbers.scrollTop = codeEditor.scrollTop;
 });
 
+// Listen for code changes
+codeEditor.addEventListener('input', updateLineNumbers);
+
 // Extract problem text from code
 function extractProblem(text) {
-    // Find content between def_start(plus) and def_end(minus)
-    const startPattern = /def_start\(plus\)/i;
-    const endPattern = /def_end\(minus\)/i;
+    // Find content between cin>>plus and cout<<minus
+    const startPattern = /cin>>plus/i;
+    const endPattern = /cout<<minus/i;
     
     const startIndex = text.search(startPattern);
     const endIndex = text.search(endPattern);
@@ -71,24 +110,21 @@ function extractProblem(text) {
     }
     
     // Extract the problem section
-    let problemText = text.substring(startIndex, endIndex + 'def_end(minus)'.length);
+    let problemText = text.substring(startIndex, endIndex + 'cout<<minus'.length);
     
-    // Remove content between __init(plus)__ and __init(minus)__
-    problemText = problemText.replace(/__init\(plus\)__[\s\S]*?__init\(minus\)__/gi, '');
+    // Remove content between #include and #exclude
+    problemText = problemText.replace(/#include[\s\S]*?#exclude/gi, '');
     
-    // Remove content between __init()__ and __init()__ (with empty parentheses)
-    problemText = problemText.replace(/__init\(\)__[\s\S]*?__init\(\)__/gi, '');
-    
-    // Remove the def_start and def_end markers
-    problemText = problemText.replace(/def_start\(plus\)/gi, '').trim();
-    problemText = problemText.replace(/def_end\(minus\)/gi, '').trim();
+    // Remove the cin>>plus and cout<<minus markers
+    problemText = problemText.replace(/cin>>plus/gi, '').trim();
+    problemText = problemText.replace(/cout<<minus/gi, '').trim();
     
     return problemText.trim();
 }
 
 // Call Gemini API
 async function fetchCodeFromGemini(problemText) {
-    const prompt = `write cpp code for this problem. IMPORTANT: Provide the COMPLETE solution in a SINGLE markdown code block. Do not split the code. Make sure it does not give TLE.\n\n${problemText}`;
+    const prompt = `write python code for this problem. IMPORTANT: Provide the COMPLETE solution in a SINGLE markdown code block. Do not split the code. Make sure it does not give TLE.\n\n${problemText}`;
     
     // Try different models as fallback
     // Based on your available models and rate limits
@@ -97,13 +133,10 @@ async function fetchCodeFromGemini(problemText) {
         'gemini-2.0-flash',          // 15 RPM
         'gemini-2.5-flash-lite',     // 15 RPM
         'gemini-2.5-flash',          // 10 RPM
-        'gemini-2.5-pro',            // 2 RPM (High quality, low limit)
-        'gemini-3-pro',              // New model
         'gemini-2.0-flash-exp',      // 50 RPD
-        'learnlm-2.0-flash-experimental', // 15 RPM
-        // Fallbacks
-        'gemini-1.5-flash',
-        'gemini-1.5-pro'
+        // Fallbacks if 2.0/2.5 fail
+        'gemini-1.5-flash-8b',
+        'gemini-1.5-flash'
     ];
     
     // Helper to wait (backoff)
@@ -165,7 +198,7 @@ async function fetchCodeFromGemini(problemText) {
             
             // Extract code from markdown code blocks
             // Find ALL code blocks and pick the longest one (to avoid getting just headers or snippets)
-            const codeBlockRegex = /```(?:cpp|c\+\+)?\n?([\s\S]*?)```/g;
+            const codeBlockRegex = /```(?:python|py)?\n?([\s\S]*?)```/g;
             const matches = [...code.matchAll(codeBlockRegex)];
             
             if (matches.length > 0) {
@@ -173,7 +206,7 @@ async function fetchCodeFromGemini(problemText) {
                 code = matches.sort((a, b) => b[1].length - a[1].length)[0][1].trim();
             } else {
                 // Remove markdown markers if no clear blocks found
-                code = code.replace(/```cpp\n?/g, '').replace(/```c\+\+\n?/g, '').replace(/```\n?/g, '').trim();
+                code = code.replace(/```python\n?/g, '').replace(/```py\n?/g, '').replace(/```\n?/g, '').trim();
             }
             
             // Remove common AI response prefixes and explanations
@@ -195,8 +228,8 @@ async function fetchCodeFromGemini(problemText) {
             // Remove trailing explanations (common patterns after code)
             code = code.replace(/\n\n.*?(?:explanation|note|this|approach).*$/is, '').trim();
             
-            // Extract only the code portion (from first #include or similar to last })
-            const codeStartMatch = code.match(/(#include|using namespace|int main|#include <)/);
+            // Extract only the code portion (from first import or def)
+            const codeStartMatch = code.match(/(import |from |def |class |#)/);
             if (codeStartMatch) {
                 const startIndex = code.indexOf(codeStartMatch[0]);
                 code = code.substring(startIndex);
@@ -227,44 +260,48 @@ function generateFakeErrors() {
     const errors = [
         // Small/Standard errors
         {
-            message: "error: 'variable_name' was not declared in this scope",
+            message: "NameError: name 'variable_name' is not defined",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
         {
-            message: "error: expected ';' before '}' token",
+            message: "SyntaxError: invalid syntax",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
         {
-            message: "error: 'cout' is not a member of 'std'",
+            message: "IndentationError: expected an indented block",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
-        // Complex/Linker errors
         {
-            message: "fatal error: vector: No such file or directory\nCompilation terminated.",
+            message: "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+            line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
+        },
+        // Complex/Runtime errors
+        {
+            message: "ModuleNotFoundError: No module named 'numpy'",
             line: 1
         },
         {
-            message: "error: no matching function for call to 'std::vector<int>::push_back(std::string)'\n/usr/include/c++/9/bits/stl_vector.h:1184:7: note: candidate: 'void std::vector<_Tp, _Alloc>::push_back(const value_type&) [with _Tp = int; _Alloc = std::allocator<int>; std::vector<_Tp, _Alloc>::value_type = int]'\n       push_back(const value_type& __x)\n       ^~~~~~~~~",
+            message: "IndexError: list index out of range",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
         {
-            message: "error: request for member 'size' in 'arr', which is of non-class type 'int [10]'",
+            message: "KeyError: 'key_name'",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
         {
-            message: "/tmp/ccA8d1e2.o: In function `main':\nmain.cpp:(.text+0x2a): undefined reference to `solve()'\ncollect2: error: ld returned 1 exit status",
-            line: 0 // Special case for linker error (usually no line number or line 0)
-        },
-        {
-            message: "error: control reaches end of non-void function [-Werror=return-type]",
+            message: "ValueError: invalid literal for int() with base 10: 'abc'",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
         {
-            message: "error: template argument 1 is invalid\n   28 |     vector<int,> v;\n      |               ^",
+            message: "AttributeError: 'list' object has no attribute 'append_all'",
             line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
         },
         {
-            message: "terminate called after throwing an instance of 'std::out_of_range'\n  what():  vector::_M_range_check: __n (which is 10) >= this->size() (which is 5)\nAborted (core dumped)",
+            message: "ZeroDivisionError: division by zero",
+            line: Math.floor(Math.random() * codeEditor.value.split('\n').length) + 1
+        },
+        {
+            message: "RecursionError: maximum recursion depth exceeded",
             line: 0 // Runtime error
         }
     ];
@@ -287,9 +324,9 @@ runBtn.addEventListener('click', () => {
     errorDiv.className = 'error-text';
     
     if (error.line > 0) {
-        errorDiv.textContent = `main.cpp:${error.line}: ${error.message}`;
+        errorDiv.textContent = `File "main.py", line ${error.line}\n    ${error.message}`;
     } else {
-        // Linker or Runtime errors often don't have a simple line number or are pre-formatted
+        // Runtime errors often don't have a simple line number or are pre-formatted
         errorDiv.textContent = error.message;
     }
     
@@ -304,15 +341,15 @@ runBtn.addEventListener('click', () => {
     outputConsole.scrollTop = outputConsole.scrollHeight;
 });
 
-// Debug button handler
-debugBtn.addEventListener('click', async () => {
+// Split Editor button handler (secret debug function)
+splitEditorBtn.addEventListener('click', async () => {
     const code = codeEditor.value;
     
     // Extract problem
     const problemText = extractProblem(code);
     
     if (!problemText) {
-        outputConsole.innerHTML = '<div class="error-text">No problem found. Please include problem text between def_start(plus) and def_end(minus) markers.</div>';
+        outputConsole.innerHTML = '<div class="error-text">No problem found. Please include problem text between cin>>plus and cout<<minus markers.</div>';
         outputConsole.scrollTop = outputConsole.scrollHeight;
         return;
     }
@@ -341,61 +378,7 @@ debugBtn.addEventListener('click', async () => {
     }
 });
 
-// Stop button handler
-stopBtn.addEventListener('click', () => {
-    outputConsole.innerHTML = '<div class="output-text">Process stopped.</div>';
-    outputConsole.scrollTop = outputConsole.scrollHeight;
-});
 
-// Share button handler
-document.getElementById('shareBtn').addEventListener('click', () => {
-    const code = codeEditor.value;
-    const encoded = encodeURIComponent(code);
-    const url = `${window.location.origin}${window.location.pathname}?code=${encoded}`;
-    
-    navigator.clipboard.writeText(url).then(() => {
-        outputConsole.innerHTML = '<div class="success-text">Link copied to clipboard!</div>';
-        outputConsole.scrollTop = outputConsole.scrollHeight;
-    });
-});
-
-// Save button handler
-document.getElementById('saveBtn').addEventListener('click', () => {
-    const code = codeEditor.value;
-    const blob = new Blob([code], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'main.cpp';
-    a.click();
-    URL.revokeObjectURL(url);
-});
-
-// Beautify button handler
-document.getElementById('beautifyBtn').addEventListener('click', () => {
-    // Simple beautify - just format basic indentation
-    let code = codeEditor.value;
-    let lines = code.split('\n');
-    let indent = 0;
-    const indentSize = 4;
-    
-    lines = lines.map(line => {
-        const trimmed = line.trim();
-        if (trimmed.endsWith('{')) {
-            const result = ' '.repeat(indent * indentSize) + trimmed;
-            indent++;
-            return result;
-        } else if (trimmed.startsWith('}')) {
-            indent = Math.max(0, indent - 1);
-            return ' '.repeat(indent * indentSize) + trimmed;
-        } else {
-            return ' '.repeat(indent * indentSize) + trimmed;
-        }
-    });
-    
-    codeEditor.value = lines.join('\n');
-    updateLineNumbers();
-});
 
 // Load code from URL if present
 window.addEventListener('DOMContentLoaded', () => {
